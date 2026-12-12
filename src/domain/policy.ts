@@ -27,18 +27,14 @@ export function compareField(
   return normalizeIdentifier(field.value) === expected ? "equal" : "differs";
 }
 
-// Combines the two field comparisons into one verdict.
-// Approved precedence: any "differs" blocks (MISMATCH), even when the other
-// field is unverified; MATCH needs both "equal"; everything else is
-// MANUAL_REVIEW.
 function decideVerdict(
   productCode: FieldComparison,
   batch: FieldComparison,
 ): Verdict {
-  // TODO(you): implement the precedence above. policy.test.ts is the spec.
-  throw new Error(
-    `decideVerdict is not implemented (${productCode}, ${batch})`,
-  );
+  // "differs" is checked first so an unreadable field can never soften a block.
+  if (productCode === "differs" || batch === "differs") return "MISMATCH";
+  if (productCode === "equal" && batch === "equal") return "MATCH";
+  return "MANUAL_REVIEW";
 }
 
 export function evaluatePolicy(

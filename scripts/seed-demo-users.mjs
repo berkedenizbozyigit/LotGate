@@ -1,6 +1,7 @@
 // Creates the two demo accounts (one operator, one approver) from .env.local.
-// Run with `pnpm seed:demo-users`. Safe to run again: existing accounts keep
-// their password and only have their role re-applied.
+// Run with `pnpm seed:demo-users`. Safe to run again. An account that already
+// exists is not trusted: its password is reset to the configured value and its
+// sessions are ended, so nobody who registered that email first keeps access.
 import { createClient } from "@supabase/supabase-js";
 
 const env = process.env;
@@ -33,9 +34,32 @@ async function findUserId(email) {
   return data.users.find((user) => user.email === email)?.id;
 }
 
+async function endSessions(userId) {
+  const response = await fetch(
+    `${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users/${userId}/logout`,
+    {
+      method: "POST",
+      headers: {
+        apikey: env.SUPABASE_SECRET_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`,
+      },
+    },
+  );
+  return response.ok;
+}
+
 for (const { email, password, role } of accounts) {
   let userId = await findUserId(email);
-  if (!userId) {
+  if (userId) {
+    const { error } = await db.auth.admin.updateUserById(userId, {
+      password,
+      email_confirm: true,
+    });
+    if (error) throw error;
+    if (!(await endSessions(userId))) {
+      console.warn(`Could not end existing sessions for ${email}.`);
+    }
+  } else {
     const { data, error } = await db.auth.admin.createUser({
       email,
       password,
@@ -44,7 +68,9 @@ for (const { email, password, role } of accounts) {
     if (error) throw error;
     userId = data.user.id;
   }
-  const { error } = await db.from("profiles").update({ role }).eq("id", userId);
+  const { error } = await db
+    .from("profiles")
+    .upsert({ id: userId, role, display_name: email.split("@")[0] });
   if (error) throw error;
   console.log(`${role}: ${email}`);
 }

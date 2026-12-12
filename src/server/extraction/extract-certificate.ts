@@ -18,19 +18,29 @@ Return each field exactly as printed on the page, character for character:
 - Do not include the field's label.
 - Read the printed page itself. A scanned document may carry an embedded text layer with recognition errors; do not rely on it.
 - If a field is absent, illegible or ambiguous, return null. Never guess, infer or complete a value.
+- A certificate, accreditation or quality-system registration number identifies neither the product nor the batch. Never return it as product code or batch.
+- Date of expiration is only a date the page labels as expiration or expiry. A retest date, a release date or a shelf-life phrase is not one; if no expiration date is printed, return null.
 
-Fields: supplier name, product name, product code (also called product number), batch (also called lot), date of analysis, date of expiration.`;
+Fields: supplier name, product name, product code (also called product number, catalog number or catalogue number), batch (also called lot), date of analysis, date of expiration.`;
+
+// What one model call consumed, as the API reported it; null when it did not.
+export type ModelUsage = {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+} | null;
 
 export type CertificateExtraction = {
   reads: [CertificateRead, CertificateRead];
   fields: ReconciledCertificate;
+  usage: [ModelUsage, ModelUsage];
 };
 
 async function readCertificate(
   client: OpenAI,
   model: string,
   pdfBase64: string,
-): Promise<CertificateRead> {
+): Promise<{ read: CertificateRead; usage: ModelUsage }> {
   const response = await client.responses.parse({
     model,
     instructions: INSTRUCTIONS,
@@ -51,7 +61,16 @@ async function readCertificate(
   if (response.output_parsed === null) {
     throw new Error("The extraction model returned no structured result.");
   }
-  return response.output_parsed;
+  return {
+    read: response.output_parsed,
+    usage: response.usage
+      ? {
+          model,
+          inputTokens: response.usage.input_tokens,
+          outputTokens: response.usage.output_tokens,
+        }
+      : null,
+  };
 }
 
 // Takes the document and nothing else: the operator's expected product code
@@ -62,9 +81,13 @@ export async function extractCertificate(
   const env = getServerEnv();
   const client = new OpenAI({ apiKey: env.OPENAI_API_KEY });
   const pdfBase64 = Buffer.from(pdf).toString("base64");
-  const reads = await Promise.all([
+  const [primary, secondary] = await Promise.all([
     readCertificate(client, env.OPENAI_PRIMARY_MODEL, pdfBase64),
     readCertificate(client, env.OPENAI_SECONDARY_MODEL, pdfBase64),
   ]);
-  return { reads, fields: reconcileCertificateReads(reads[0], reads[1]) };
+  return {
+    reads: [primary.read, secondary.read],
+    fields: reconcileCertificateReads(primary.read, secondary.read),
+    usage: [primary.usage, secondary.usage],
+  };
 }

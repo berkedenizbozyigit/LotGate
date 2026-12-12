@@ -50,3 +50,7 @@ next-env.d.ts
 # playwright
 test-results/
 playwright-report/
+
+# third-party certificates: fetched with `pnpm fixtures:fetch`, not redistributed
+/tests/fixtures/thermo-fisher/*.pdf
+/tests/fixtures/thermo-fisher/*.PDF

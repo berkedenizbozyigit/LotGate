@@ -1,0 +1,17 @@
+title = "LotGate"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "lotgate-openai-key-assignment"
+description = "Any value assigned to OPENAI_API_KEY"
+regex = '''(?i)OPENAI_API_KEY\s*[:=]\s*["']?([^\s"']{8,})'''
+secretGroup = 1
+keywords = ["openai_api_key"]
+
+[[rules]]
+id = "lotgate-openai-key-shape"
+description = "A string shaped like an OpenAI API key"
+regex = '''\bsk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{32,}'''
+keywords = ["sk-"]

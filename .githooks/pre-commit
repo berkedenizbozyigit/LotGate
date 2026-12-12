@@ -1,0 +1,7 @@
+#!/bin/sh
+# Refuses the commit when staged changes contain a secret (rules in .gitleaks.toml).
+command -v gitleaks >/dev/null || {
+  echo "gitleaks is not installed (brew install gitleaks); commit refused." >&2
+  exit 1
+}
+exec gitleaks git --pre-commit --staged --redact --no-banner

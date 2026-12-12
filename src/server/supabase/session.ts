@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getServerEnv } from "../env";
 import type { Database } from "./database.types";
 
@@ -9,6 +10,9 @@ import type { Database } from "./database.types";
 export async function createSessionClient() {
   const env = getServerEnv();
   const cookieStore = await cookies();
+  // The auth client reads the clock on a timer of its own, so make sure a
+  // real request is in progress before creating it.
+  await connection();
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

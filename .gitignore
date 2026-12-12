@@ -43,3 +43,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# browser automation snapshots
+.playwright-mcp/
+
+# playwright
+test-results/
+playwright-report/

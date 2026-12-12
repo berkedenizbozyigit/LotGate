@@ -87,8 +87,11 @@ Roles: `operator` and `approver`.
 - Missing, disagreeing or unverifiable identifiers require manual review.
 - Leading zeros are preserved everywhere.
 - No extracted document value is hardcoded in application logic. Unit tests
-  of logic use invented values; only the two authentic Duchefa certificates in
-  `tests/fixtures/` are used as documents. No synthetic certificates.
+  of logic use invented values; only authentic public certificates are used
+  as documents. `tests/fixtures/manifest.ts` lists them with source, checksum
+  and the values printed on them; nothing under `src/` may import it. The
+  Thermo Fisher files are fetched with `pnpm fixtures:fetch` and not
+  committed. No synthetic certificates.
 - Supplier delivery is simulated and labelled as such.
 - React components display stored comparison results; they do not re-evaluate
   the policy.
@@ -135,8 +138,10 @@ hosting provider's settings.
 ## Testing
 
 - `make check`: lint, type check, unit tests (domain, service with fakes, and
-  the locator against the two real certificates).
+  the locator and policy against the real certificates).
 - `pnpm test:live`: extraction against the real model. Paid.
+- `pnpm eval:extraction`: real extraction on every fixture, with an estimated
+  budget guard and a report (`tests/evaluation/REPORT.md`). Paid.
 - `pnpm test:e2e`: the full demo path in a browser against the real services.
   Paid, and it creates a shipment record.
 
@@ -149,7 +154,8 @@ hosting provider's settings.
 | 3 | Supabase schema, workflow service, sign-in, staff-only access |
 | 4 | Shipment workspace UI and end-to-end demo test |
 | 4A, 4A.1 | Olive design system, application shell, contrast fixes |
-| 4B, 4B.1 | PDF.js viewer, evidence location levels, inspector hierarchy, certificate history and run comparison (uncommitted at the time of writing) |
+| 4B, 4B.1 | PDF.js viewer, evidence location levels, inspector hierarchy, certificate history and run comparison |
+| 5A | Ten public certificates, extraction evaluation and isolated browser rehearsals. See DEMO.md. |
 
 ## Deployment
 
@@ -159,16 +165,16 @@ happens on phase branches merged to `main` through pull requests.
 
 ## Known limitations
 
-- The Vercel project is not connected to the GitHub repository, so pushes do
-  not deploy automatically.
+- Preview builds can pass without runtime credentials. Check sign-in separately.
 - Evidence location depends on each PDF's embedded text. On scans with poor
   OCR many values fall back to a label or to the page; extraction returns no
   coordinates.
 - A field label is outlined, not the row or the value beside it.
-- No stored shipment is in the manual-review state, so that screen is covered
-  by unit tests only.
-- Both fixture certificates have one page; multi-page navigation is exercised
-  by unit tests and controls only.
+- Manual review was checked by setting an isolated test shipment to that
+  state, including the required reason and role restrictions. None of the
+  ten PDFs triggered this path naturally.
+- Both roles navigated the two-page A955 certificate and opened its
+  predecessor in Chromium against local Supabase.
 - Supplier communication is simulated.
 - Some tool on the development machine creates numbered copies of files
   (`name 2.ext`), including inside `.next` and `.git`. Copies in `.next` break

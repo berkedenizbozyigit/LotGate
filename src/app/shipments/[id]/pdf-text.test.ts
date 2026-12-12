@@ -1,31 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { describe, expect, it } from "vitest";
-import { locateEvidence, type PageText } from "../../../domain/evidence-location";
-import { toTextRuns } from "./pdf-text";
+import { locateEvidence } from "../../../domain/evidence-location";
+import { readFixturePages as readFixture } from "../../../../tests/support/fixture-files";
 
-// The two authentic certificates. Both are scans whose embedded text was
-// produced by OCR, so they show what the locator does with real documents.
-async function readFixture(name: string): Promise<PageText[]> {
-  const data = new Uint8Array(await readFile(`tests/fixtures/${name}`));
-  const task = getDocument({ data, verbosity: 0 });
-  const pdf = await task.promise;
-  const pages: PageText[] = [];
-  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
-    const page = await pdf.getPage(pageNumber);
-    const { items } = await page.getTextContent();
-    pages.push({
-      pageNumber,
-      runs: toTextRuns(
-        items.flatMap((item) => ("str" in item ? [item] : [])),
-        page.getViewport({ scale: 1 }),
-      ),
-    });
-  }
-  await task.destroy();
-  return pages;
-}
-
+// The two authentic Duchefa certificates. Both are scans whose embedded text
+// was produced by OCR, so they show what the locator does with real documents.
 type Location = ReturnType<typeof locateEvidence>;
 
 function boxOf(location: Location) {

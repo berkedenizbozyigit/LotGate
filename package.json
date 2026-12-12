@@ -12,7 +12,7 @@
     "test:live": "LIVE=1 node --env-file=.env.local node_modules/vitest/vitest.mjs run src/server",
     "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test",
     "seed:demo-users": "node --env-file=.env.local scripts/seed-demo-users.mjs",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

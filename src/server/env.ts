@@ -6,6 +6,10 @@ const serverEnvSchema = z.object({
   // The two independent reads use different models so they fail differently.
   OPENAI_PRIMARY_MODEL: z.string().min(1),
   OPENAI_SECONDARY_MODEL: z.string().min(1),
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
+  // Bypasses row-level security. Must never be exposed to the browser.
+  SUPABASE_SECRET_KEY: z.string().min(1),
 });
 
 // Read lazily so a missing key fails the request that needs it, not the build.

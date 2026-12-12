@@ -1,14 +1,19 @@
 import type { Verdict } from "./policy";
 
-export type WorkflowState =
-  | "AWAITING_CERTIFICATE"
-  | "ELIGIBLE"
-  | "BLOCKED"
-  | "CORRECTION_REQUESTED"
-  | "MANUAL_REVIEW"
-  | "RELEASED";
+export const WORKFLOW_STATES = [
+  "AWAITING_CERTIFICATE",
+  "ELIGIBLE",
+  "BLOCKED",
+  "CORRECTION_REQUESTED",
+  "MANUAL_REVIEW",
+  "RELEASED",
+] as const;
 
-export type ActorRole = "operator" | "approver";
+export type WorkflowState = (typeof WORKFLOW_STATES)[number];
+
+export const ACTOR_ROLES = ["operator", "approver"] as const;
+
+export type ActorRole = (typeof ACTOR_ROLES)[number];
 
 export type WorkflowAction =
   | { type: "RUN_COMPLETED"; verdict: Verdict }

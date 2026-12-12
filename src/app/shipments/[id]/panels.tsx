@@ -8,19 +8,15 @@ import {
   submitCertificateAction,
 } from "../../actions";
 import { ActionForm } from "../../ui/action-form";
-import {
-  formatTimestamp,
-  inputClass,
-  labelClass,
-  sectionTitleClass,
-} from "../../ui/shared";
+import { Label, TechnicalValue, Textarea } from "../../ui/primitives";
+import { formatTimestamp } from "../../ui/shared";
 
 type Run = ShipmentDetail["runs"][number];
 
 const COMPARISON: Record<FieldComparison, { label: string; tone: string }> = {
-  equal: { label: "Matches", tone: "text-green-800" },
-  differs: { label: "Does not match", tone: "text-red-800" },
-  unverified: { label: "Could not be verified", tone: "text-amber-900" },
+  equal: { label: "Matches", tone: "text-status-verified-foreground" },
+  differs: { label: "Does not match", tone: "text-status-error-foreground" },
+  unverified: { label: "Could not be verified", tone: "text-status-review-foreground" },
 };
 
 const VERDICT: Record<Verdict, string> = {
@@ -31,10 +27,10 @@ const VERDICT: Record<Verdict, string> = {
 
 function ExtractedValue({ field }: { field: ReconciledField }) {
   if (field.status === "accepted") {
-    return <span className="font-mono">{field.value}</span>;
+    return <TechnicalValue>{field.value}</TechnicalValue>;
   }
   return (
-    <span className="text-amber-900">
+    <span className="text-status-review-foreground">
       {field.reason === "missing"
         ? "Not found on the certificate"
         : "The two reads disagreed"}
@@ -72,48 +68,52 @@ export function VerificationResult({
 
   return (
     <section aria-labelledby="verification">
-      <h2 id="verification" className={sectionTitleClass}>
+      <h2 id="verification" className="type-meta text-foreground-muted">
         Verification
       </h2>
-      <p className="mt-2 text-sm font-medium">{VERDICT[run.verdict]}</p>
-      <table className="mt-3 w-full border-collapse text-left text-sm">
-        <thead>
-          <tr className="border-b border-neutral-200 text-xs text-neutral-500">
-            <th className="py-2 pr-4 font-medium">Field</th>
-            <th className="py-2 pr-4 font-medium">Requested by operator</th>
-            <th className="py-2 pr-4 font-medium">Read from certificate</th>
-            <th className="py-2 font-medium">Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {compared.map((row) => (
-            <tr key={row.name} className="border-b border-neutral-100 align-top">
-              <th scope="row" className="py-2 pr-4 font-normal text-neutral-600">
-                {row.name}
-              </th>
-              <td className="py-2 pr-4 font-mono">{row.requested}</td>
-              <td className="py-2 pr-4">
-                <ExtractedValue field={row.extracted} />
-              </td>
-              <td className={`py-2 font-medium ${COMPARISON[row.result].tone}`}>
-                {COMPARISON[row.result].label}
-              </td>
+      <p className="mt-1 type-decision">{VERDICT[run.verdict]}</p>
+      <div className="mt-5 overflow-x-auto">
+        <table className="w-full border-collapse text-left type-compact">
+          <thead>
+            <tr className="border-b border-border type-meta text-foreground-muted">
+              <th className="py-2 pr-3 sm:pr-4 font-medium">Field</th>
+              <th className="py-2 pr-3 sm:pr-4 font-medium">Operator target</th>
+              <th className="py-2 pr-3 sm:pr-4 font-medium">Certificate</th>
+              <th className="py-2 font-medium">Result</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-2 text-xs text-neutral-500">
+          </thead>
+          <tbody>
+            {compared.map((row) => (
+              <tr key={row.name} className="border-b border-border align-top">
+                <th scope="row" className="py-2 pr-3 sm:pr-4 font-normal text-foreground-muted sm:whitespace-nowrap">
+                  {row.name}
+                </th>
+                <td className="py-2 pr-3 sm:pr-4">
+                  <TechnicalValue>{row.requested}</TechnicalValue>
+                </td>
+                <td className="py-2 pr-3 sm:pr-4">
+                  <ExtractedValue field={row.extracted} />
+                </td>
+                <td className={`py-2 font-medium ${COMPARISON[row.result].tone}`}>
+                  {COMPARISON[row.result].label}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-foreground-muted">
         A value is accepted only when two independent model reads of the
         document agree. The result is decided by fixed rules, not by a model.
       </p>
 
-      <h3 className="mt-6 text-xs font-medium text-neutral-500">
+      <h3 className="mt-6 type-label text-foreground-muted">
         Also read from the certificate (not used for the result)
       </h3>
-      <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-x-4 gap-y-1.5 text-sm">
+      <dl className="mt-2 grid grid-cols-[10rem_1fr] gap-x-4 gap-y-1.5 type-compact">
         {other.map(({ name, field }) => (
           <div key={name} className="contents">
-            <dt className="text-neutral-600">{name}</dt>
+            <dt className="text-foreground-muted">{name}</dt>
             <dd>
               <ExtractedValue field={field} />
             </dd>
@@ -136,17 +136,17 @@ function UploadForm({ shipmentId, label }: { shipmentId: string; label: string }
       pendingLabel="Reading the certificate…"
     >
       <ShipmentIdField shipmentId={shipmentId} />
-      <label className={labelClass}>
+      <Label>
         {label}
         <input
           type="file"
           name="certificate"
           accept="application/pdf"
           required
-          className="text-sm text-neutral-900 file:mr-3 file:h-9 file:rounded-sm file:border file:border-neutral-300 file:bg-white file:px-3 file:text-sm"
+          className="rounded-input text-sm font-normal text-foreground outline-none file:mr-3 file:h-10 file:cursor-pointer file:rounded-full file:border file:border-solid file:border-border-strong file:bg-surface file:px-4 file:text-sm file:font-medium file:text-foreground hover:file:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2"
         />
-      </label>
-      <p className="text-xs text-neutral-500">PDF, at most 4 MB.</p>
+      </Label>
+      <p className="text-xs text-foreground-muted">PDF, at most 4 MB.</p>
     </ActionForm>
   );
 }
@@ -158,14 +158,14 @@ function CorrectionRequest({
 }) {
   return (
     <div>
-      <p className="inline-block rounded-sm border border-amber-700/30 bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-900">
+      <p className="inline-block rounded-input bg-status-review px-2.5 py-1 type-label text-status-review-foreground">
         Simulated delivery: no message is sent to the supplier
       </p>
-      <pre className="mt-2 border border-neutral-200 bg-neutral-50 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+      <pre className="mt-3 rounded-input border border-border bg-surface-muted p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
         {request.body}
       </pre>
       {request.confirmed_at && (
-        <p className="mt-2 text-xs text-neutral-500">
+        <p className="mt-2 text-xs text-foreground-muted">
           Confirmed {formatTimestamp(request.confirmed_at)}.
         </p>
       )}
@@ -184,7 +184,7 @@ function ReleaseControls({
 }) {
   if (role !== "approver") {
     return (
-      <p className="text-sm text-neutral-600">
+      <p className="type-compact text-foreground-muted">
         Only an approver can release this shipment.
       </p>
     );
@@ -197,15 +197,10 @@ function ReleaseControls({
     >
       <ShipmentIdField shipmentId={shipmentId} />
       {needsReason && (
-        <label className={labelClass}>
+        <Label>
           Reason for releasing without automatic verification
-          <textarea
-            name="reason"
-            required
-            rows={3}
-            className={`${inputClass} h-auto py-2`}
-          />
-        </label>
+          <Textarea name="reason" required rows={3} />
+        </Label>
       )}
     </ActionForm>
   );
@@ -223,7 +218,7 @@ export function NextStep({
 
   return (
     <section aria-labelledby="next-step" className="flex flex-col gap-4">
-      <h2 id="next-step" className={sectionTitleClass}>
+      <h2 id="next-step" className="type-section">
         Next step
       </h2>
 
@@ -233,7 +228,7 @@ export function NextStep({
 
       {state === "BLOCKED" && correctionRequest && (
         <>
-          <p className="text-sm text-neutral-600">
+          <p className="type-compact text-foreground-muted">
             This shipment is blocked. Review the correction request below and
             confirm it to ask for the right certificate.
           </p>
@@ -257,7 +252,7 @@ export function NextStep({
 
       {state === "MANUAL_REVIEW" && (
         <>
-          <p className="text-sm text-neutral-600">
+          <p className="type-compact text-foreground-muted">
             Upload a clearer certificate, or have an approver release the
             shipment with a written reason.
           </p>
@@ -271,16 +266,16 @@ export function NextStep({
       )}
 
       {state === "RELEASED" && shipment.released_at && (
-        <div className="text-sm">
+        <div className="type-compact">
           <p>
             Released by {shipment.releasedByName} on{" "}
-            <span className="font-mono text-xs">
+            <TechnicalValue className="text-xs">
               {formatTimestamp(shipment.released_at)}
-            </span>
+            </TechnicalValue>
             .
           </p>
           {shipment.release_reason && (
-            <p className="mt-1 text-neutral-600">
+            <p className="mt-1 text-foreground-muted">
               Reason: {shipment.release_reason}
             </p>
           )}
@@ -309,27 +304,27 @@ function eventNote(event: ShipmentDetail["events"][number]): string {
 export function AuditTrail({ events }: { events: ShipmentDetail["events"] }) {
   return (
     <section aria-labelledby="audit-trail">
-      <h2 id="audit-trail" className={sectionTitleClass}>
+      <h2 id="audit-trail" className="type-section">
         Audit trail
       </h2>
-      <ol className="mt-3 text-sm">
+      <ol className="mt-3 type-compact">
         {events.map((event) => (
           <li
             key={event.id}
-            className="grid grid-cols-[11rem_1fr_8rem] gap-x-4 border-b border-neutral-100 py-1.5"
+            className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-0.5 sm:grid-cols-[11rem_1fr_8rem] border-b border-border py-1.5"
           >
-            <span className="font-mono text-xs text-neutral-600">
+            <span className="col-span-2 font-mono text-xs text-foreground-muted tabular-nums sm:col-span-1">
               {formatTimestamp(event.createdAt)}
             </span>
             <span>
               {EVENT_LABELS[event.eventType] ?? event.eventType}
               {eventNote(event) && (
-                <span className="ml-2 font-mono text-xs text-neutral-600">
+                <span className="ml-2 font-mono text-xs text-foreground-muted">
                   {eventNote(event)}
                 </span>
               )}
             </span>
-            <span className="text-neutral-600">{event.actorName}</span>
+            <span className="text-foreground-muted">{event.actorName}</span>
           </li>
         ))}
       </ol>

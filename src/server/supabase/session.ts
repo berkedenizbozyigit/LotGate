@@ -1,0 +1,31 @@
+import "server-only";
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { getServerEnv } from "../env";
+import type { Database } from "./database.types";
+
+// Acts as the signed-in user (publishable key plus session cookie), so
+// row-level security applies: it can read, and cannot write.
+export async function createSessionClient() {
+  const env = getServerEnv();
+  const cookieStore = await cookies();
+  return createServerClient<Database>(
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+    {
+      cookies: {
+        getAll: () => cookieStore.getAll(),
+        setAll: (cookiesToSet) => {
+          try {
+            for (const { name, value, options } of cookiesToSet) {
+              cookieStore.set(name, value, options);
+            }
+          } catch {
+            // Server Components cannot write cookies. The proxy refreshes the
+            // session on every request, so this write is safe to skip there.
+          }
+        },
+      },
+    },
+  );
+}

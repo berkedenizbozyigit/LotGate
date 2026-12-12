@@ -9,6 +9,23 @@ description = "Any value assigned to OPENAI_API_KEY"
 regex = '''(?i)OPENAI_API_KEY["']?[ \t]*(?:=[ \t]*["']?|:[ \t]*["'])([^\s"']{8,})'''
 secretGroup = 1
 keywords = ["openai_api_key"]
+# A reference to the variable, as in supabase/config.jsonc, is not a key.
+[[rules.allowlists]]
+regexTarget = "match"
+regexes = ['''env\(OPENAI_API_KEY\)''']
+
+[[rules]]
+id = "lotgate-supabase-secret-assignment"
+description = "Any value assigned to a Supabase secret or service-role key"
+regex = '''(?i)SUPABASE_(?:SECRET|SERVICE_ROLE)_KEY["']?[ \t]*(?:=[ \t]*["']?|:[ \t]*["'])([^\s"']{8,})'''
+secretGroup = 1
+keywords = ["supabase_secret_key", "supabase_service_role_key"]
+
+[[rules]]
+id = "lotgate-supabase-secret-shape"
+description = "A string shaped like a Supabase secret key"
+regex = '''\bsb_secret_[A-Za-z0-9_-]{16,}'''
+keywords = ["sb_secret_"]
 
 [[rules]]
 id = "lotgate-openai-key-shape"

@@ -31,6 +31,11 @@ async function upload(page: Page, file: string) {
 const shown = (page: Page, text: string, exact = false) =>
   page.getByText(text, { exact }).filter({ visible: true });
 const badge = (page: Page, label: string) => shown(page, label, true);
+const listRow = (page: Page, shipmentUrl: string) =>
+  page
+    .locator("tr")
+    .filter({ has: page.locator(`a[href="${new URL(shipmentUrl).pathname}"]`) })
+    .filter({ visible: true });
 
 test("a wrong certificate blocks the shipment until an approver releases the right one", async ({
   page,
@@ -50,6 +55,11 @@ test("a wrong certificate blocks the shipment until an approver releases the rig
   await expect(shown(page, "Simulated delivery")).toBeVisible();
   await expect(page.getByRole("button", { name: /release/i }).filter({ visible: true })).toHaveCount(0);
 
+  // The list reflects the new state, and the shipment opens from it.
+  await page.getByRole("link", { name: "All shipments" }).filter({ visible: true }).click();
+  await expect(listRow(page, shipmentUrl)).toContainText("Blocked");
+  await listRow(page, shipmentUrl).getByRole("link").click();
+
   await page.getByRole("button", { name: "Confirm correction request" }).filter({ visible: true }).click();
   await expect(badge(page, "Correction requested")).toBeVisible();
 
@@ -63,9 +73,13 @@ test("a wrong certificate blocks the shipment until an approver releases the rig
   await page.getByRole("button", { name: "Sign out" }).filter({ visible: true }).click();
   await page.waitForURL("**/login");
   await signIn(page, "APPROVER");
-  await page.goto(shipmentUrl);
+  await expect(listRow(page, shipmentUrl)).toContainText("Eligible for release");
+  await listRow(page, shipmentUrl).getByRole("link").click();
   await page.getByRole("button", { name: "Approve release" }).filter({ visible: true }).click();
   await expect(badge(page, "Released")).toBeVisible();
   await expect(shown(page, "Released by approver")).toBeVisible();
   await expect(shown(page, "Shipment released")).toBeVisible();
+  await page.screenshot({ path: "test-results/released.png", fullPage: true });
+  await page.getByRole("link", { name: "All shipments" }).filter({ visible: true }).click();
+  await expect(listRow(page, shipmentUrl)).toContainText("Released");
 });

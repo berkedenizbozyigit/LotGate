@@ -34,18 +34,18 @@ async function findUserId(email) {
   return data.users.find((user) => user.email === email)?.id;
 }
 
-async function endSessions(userId) {
-  const response = await fetch(
-    `${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/admin/users/${userId}/logout`,
-    {
-      method: "POST",
-      headers: {
-        apikey: env.SUPABASE_SECRET_KEY,
-        Authorization: `Bearer ${env.SUPABASE_SECRET_KEY}`,
-      },
-    },
+// Signs in with the freshly set password on a throwaway client, then revokes
+// every session of that account, including ones opened with an old password.
+async function endSessions(email, password) {
+  const throwaway = createClient(
+    env.NEXT_PUBLIC_SUPABASE_URL,
+    env.SUPABASE_SECRET_KEY,
+    { auth: { persistSession: false, autoRefreshToken: false } },
   );
-  return response.ok;
+  const { data, error } = await throwaway.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  const revoked = await db.auth.admin.signOut(data.session.access_token, "global");
+  if (revoked.error) throw revoked.error;
 }
 
 for (const { email, password, role } of accounts) {
@@ -56,9 +56,8 @@ for (const { email, password, role } of accounts) {
       email_confirm: true,
     });
     if (error) throw error;
-    if (!(await endSessions(userId))) {
-      console.warn(`Could not end existing sessions for ${email}.`);
-    }
+    // Throws on failure, so no role is granted while old sessions may live.
+    await endSessions(email, password);
   } else {
     const { data, error } = await db.auth.admin.createUser({
       email,

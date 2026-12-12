@@ -6,7 +6,7 @@ useDefault = true
 [[rules]]
 id = "lotgate-openai-key-assignment"
 description = "Any value assigned to OPENAI_API_KEY"
-regex = '''(?i)OPENAI_API_KEY\s*[:=]\s*["']?([^\s"']{8,})'''
+regex = '''(?i)OPENAI_API_KEY["']?[ \t]*(?:=[ \t]*["']?|:[ \t]*["'])([^\s"']{8,})'''
 secretGroup = 1
 keywords = ["openai_api_key"]
 

@@ -11,7 +11,7 @@ export function AppHeader({ actor }: { actor: CurrentActor }) {
       <div className="app-container flex h-[70px] items-center gap-3">
         <Link
           href="/"
-          aria-label="LotGate, all shipments"
+          aria-label="LotGate home"
           className="flex items-center gap-2.5 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-4 focus-visible:ring-offset-canvas"
         >
           <BrandMark />

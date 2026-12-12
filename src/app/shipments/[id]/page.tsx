@@ -6,10 +6,10 @@ import { z } from "zod";
 import { getCurrentActor } from "@/server/auth/current-actor";
 import { getShipmentDetail } from "@/server/shipments/shipment-queries";
 import { AppShell, NoAccess } from "../../ui/app-header";
-import { Divider, Panel, TechnicalValue } from "../../ui/primitives";
-import { formatTimestamp } from "../../ui/shared";
+import { Panel } from "../../ui/primitives";
 import { StatusIndicator } from "../../ui/status-indicator";
-import { AuditTrail, NextStep, VerificationResult } from "./panels";
+import { AuditTrail, NextStep } from "./panels";
+import { Workspace } from "./workspace";
 
 export const metadata: Metadata = { title: "Shipment · LotGate" };
 
@@ -23,9 +23,7 @@ async function ShipmentWorkspace({ params }: { params: Promise<{ id: string }> }
     : null;
   if (!detail) notFound();
 
-  const { shipment, runs, certificateUrl, events } = detail;
-  const [latestRun, ...earlierRuns] = runs;
-  const certificate = latestRun?.certificate;
+  const { shipment, runs, events } = detail;
 
   return (
     <AppShell actor={actor}>
@@ -49,67 +47,14 @@ async function ShipmentWorkspace({ params }: { params: Promise<{ id: string }> }
         <StatusIndicator state={shipment.state} />
       </div>
 
-      <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1.38fr)_minmax(380px,1fr)]">
-        <Panel aria-labelledby="document" flush>
-          <div className="px-6 py-4 sm:px-8">
-            <h2 id="document" className="type-label">
-              Original document
-            </h2>
-            {certificate && (
-              <p className="mt-1 type-compact break-all text-foreground-muted">
-                {certificate.original_filename}
-                <TechnicalValue className="ml-2 text-xs">
-                  SHA-256 {certificate.sha256.slice(0, 16)}…
-                </TechnicalValue>
-              </p>
-            )}
-          </div>
-          {certificate && certificateUrl ? (
-            <iframe
-              src={`${certificateUrl}#view=FitH`}
-              title={`Certificate ${certificate.original_filename}`}
-              className="h-[60dvh] min-h-[26rem] w-full rounded-b-panel lg:h-[46rem] border-t border-border bg-surface-muted"
-            />
-          ) : (
-            <p className="rounded-b-panel border-t border-border bg-surface-muted px-6 py-16 text-center type-compact text-foreground-muted sm:px-8">
-              The uploaded certificate appears here next to the result.
-            </p>
-          )}
-        </Panel>
-
-        <Panel className="flex flex-col gap-6">
-          {latestRun ? (
-            <VerificationResult shipment={shipment} run={latestRun} />
-          ) : (
-            <p className="type-compact text-foreground-muted">
-              No certificate has been verified for this shipment yet.
-            </p>
-          )}
-          <Divider />
-          <NextStep detail={detail} role={actor.role} />
-          {earlierRuns.length > 0 && (
-            <>
-              <Divider />
-              <div>
-                <h2 className="type-section">Earlier certificates</h2>
-                <ul className="mt-3 type-compact">
-                  {earlierRuns.map((run) => (
-                    <li
-                      key={run.id}
-                      className="flex flex-wrap justify-between gap-x-4 border-b border-border py-2"
-                    >
-                      <span>{run.certificate?.original_filename}</span>
-                      <TechnicalValue className="text-xs text-foreground-muted">
-                        {run.verdict} · {formatTimestamp(run.createdAt)}
-                      </TechnicalValue>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </>
-          )}
-        </Panel>
-      </div>
+      <Workspace
+        target={{
+          productCode: shipment.target_product_code,
+          batch: shipment.target_batch,
+        }}
+        runs={runs}
+        action={<NextStep detail={detail} role={actor.role} />}
+      />
 
       <Panel aria-labelledby="audit-trail">
         <AuditTrail events={events} />

@@ -53,6 +53,24 @@ export function Button({
   );
 }
 
+// A round, icon-only control. The label names it for assistive technology
+// and shows as a tooltip.
+export function IconButton({
+  label,
+  className = "",
+  ...props
+}: ComponentProps<"button"> & { label: string }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      aria-label={label}
+      title={label}
+      className={`inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface text-foreground transition-colors hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-50 ${focusRing} ${className}`}
+    />
+  );
+}
+
 const controlClass = `w-full rounded-input border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-foreground-muted hover:border-foreground-muted disabled:bg-surface-muted aria-invalid:border-status-error-foreground ${focusRing}`;
 
 export function Input({ className = "", ...props }: ComponentProps<"input">) {

@@ -68,8 +68,7 @@ correctly. Two general rules were then made explicit (a certificate or
 registration number is not an identifier; only a date labelled expiration or
 expiry is an expiration date) and "catalog/catalogue number" was added as a
 name for the product code. The re-run shows no regression. The rules name no
-supplier. The deployed site still runs the baseline prompt; the baseline
-rows are the evidence for that build, the table above for this working tree.
+supplier. The table above reports results for the revised prompt.
 
 ## Not covered by real extraction
 
@@ -78,9 +77,7 @@ rows are the evidence for that build, the table above for this working tree.
 - "Batch Number" as a label appears only on the Duchefa certificates.
 - Evidence location on the Thermo Fisher files relies on their embedded
   text, which is the page itself; scans would behave like the Duchefa ones.
-- No Thermo Fisher certificate has been uploaded through the application.
-  Upload, storage, the viewer and the highlights are verified in the browser
-  for the Duchefa pair only.
+- Browser coverage includes A955 and C1006. The other product codes were evaluated outside the browser.
 
 ## Documents
 

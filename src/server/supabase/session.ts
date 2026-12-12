@@ -8,11 +8,13 @@ import type { Database } from "./database.types";
 // Acts as the signed-in user (publishable key plus session cookie), so
 // row-level security applies: it can read, and cannot write.
 export async function createSessionClient() {
-  const env = getServerEnv();
   const cookieStore = await cookies();
   // The auth client reads the clock on a timer of its own, so make sure a
   // real request is in progress before creating it.
   await connection();
+  // Read after a request is known to be in progress: the build prerenders
+  // pages up to this point and must not need runtime configuration.
+  const env = getServerEnv();
   return createServerClient<Database>(
     env.NEXT_PUBLIC_SUPABASE_URL,
     env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,

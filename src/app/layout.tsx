@@ -1,9 +1,14 @@
-import type { Metadata } from "next";
-import { Geist, IBM_Plex_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Geist, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
+  subsets: ["latin"],
+});
+
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
   subsets: ["latin"],
 });
 
@@ -18,13 +23,15 @@ export const metadata: Metadata = {
   description: "Certificate verification for industrial shipments",
 };
 
+export const viewport: Viewport = { colorScheme: "only light" };
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${plexMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${newsreader.variable} ${plexMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

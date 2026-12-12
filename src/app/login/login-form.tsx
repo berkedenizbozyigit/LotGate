@@ -1,48 +1,47 @@
 "use client";
 
 import { useActionState } from "react";
+import { Button, Input, Label } from "../ui/primitives";
 import { signIn, type SignInState } from "./actions";
 
-const initialState: SignInState = { message: "" };
-
-const fieldClass =
-  "h-9 w-full rounded-sm border border-foreground/20 bg-background px-2.5 text-sm outline-none focus-visible:border-foreground focus-visible:ring-1 focus-visible:ring-foreground";
+const initialState: SignInState = { message: "", email: "" };
 
 export function LoginForm() {
   const [state, formAction, pending] = useActionState(signIn, initialState);
+  const failed = state.message !== "";
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="text-foreground/70">Email address</span>
-        <input
-          className={fieldClass}
+    <form action={formAction} className="mt-8 flex flex-col gap-5">
+      <Label>
+        Email address
+        <Input
           type="email"
           name="email"
+          defaultValue={state.email}
           autoComplete="username"
+          aria-invalid={failed || undefined}
           required
         />
-      </label>
-      <label className="flex flex-col gap-1.5 text-sm">
-        <span className="text-foreground/70">Password</span>
-        <input
-          className={fieldClass}
+      </Label>
+      <Label>
+        Password
+        <Input
           type="password"
           name="password"
           autoComplete="current-password"
+          aria-invalid={failed || undefined}
           required
         />
-      </label>
-      <p aria-live="polite" className="min-h-5 text-sm text-red-700">
+      </Label>
+      <p
+        role="alert"
+        className="min-h-[21px] type-compact text-status-error-foreground"
+      >
         {state.message}
       </p>
-      <button
-        type="submit"
-        disabled={pending}
-        className="h-9 rounded-sm bg-foreground px-3 text-sm font-medium text-background outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 disabled:opacity-60"
-      >
+      <Button type="submit" size="cta" loading={pending}>
         {pending ? "Signing in…" : "Sign in"}
-      </button>
+      </Button>
     </form>
   );
 }

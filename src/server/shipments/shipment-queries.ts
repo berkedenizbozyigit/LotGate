@@ -83,7 +83,30 @@ export async function getShipmentDetail(shipmentId: string) {
   const nameOf = (actorId: string | null) =>
     (actorId && actorNames.get(actorId)) || "Unknown";
 
-  const runs = rows(runRows, "verification runs").map((run) => ({
+  const storedRuns = rows(runRows, "verification runs");
+
+  // The bucket is private with no policies, so only the server can mint
+  // short-lived links, and only after the reads above passed row-level
+  // security. Every certificate of the shipment gets one, so earlier
+  // certificates can be reviewed too.
+  const paths = [
+    ...new Set(
+      storedRuns.flatMap((run) => certificates.get(run.certificate_id)?.storage_path ?? []),
+    ),
+  ];
+  const signed =
+    paths.length > 0
+      ? await createAdminClient()
+          .storage.from("certificates")
+          .createSignedUrls(paths, SIGNED_URL_SECONDS)
+      : null;
+  const urlOfPath = new Map(
+    (signed?.data ?? []).flatMap(({ path, signedUrl, error }) =>
+      path && signedUrl && !error ? [[path, signedUrl] as const] : [],
+    ),
+  );
+
+  const runs = storedRuns.map((run) => ({
     id: run.id,
     createdAt: run.created_at,
     verdict: verdictSchema.parse(run.verdict),
@@ -91,16 +114,9 @@ export async function getShipmentDetail(shipmentId: string) {
     batch: comparisonSchema.parse(run.batch_comparison),
     fields: reconciledCertificateSchema.parse(run.fields),
     certificate: certificates.get(run.certificate_id) ?? null,
+    certificateUrl:
+      urlOfPath.get(certificates.get(run.certificate_id)?.storage_path ?? "") ?? null,
   }));
-
-  // The bucket is private with no policies, so only the server can mint a
-  // short-lived link, and only after the reads above passed row-level security.
-  const latestPath = runs[0]?.certificate?.storage_path;
-  const signed = latestPath
-    ? await createAdminClient()
-        .storage.from("certificates")
-        .createSignedUrl(latestPath, SIGNED_URL_SECONDS)
-    : null;
 
   const shipment = shipmentResult.data;
   return {
@@ -110,7 +126,6 @@ export async function getShipmentDetail(shipmentId: string) {
       releasedByName: shipment.released_by ? nameOf(shipment.released_by) : null,
     },
     runs,
-    certificateUrl: signed?.data?.signedUrl ?? null,
     correctionRequest: rows(requestRows, "correction requests")[0] ?? null,
     events: rows(eventRows, "audit events").map((event) => ({
       id: event.id,

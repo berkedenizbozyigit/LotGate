@@ -2,6 +2,7 @@
 
 import { useActionState, type ReactNode } from "react";
 import type { ActionState } from "../actions";
+import { Button } from "./primitives";
 
 const initialState: ActionState = { message: "" };
 
@@ -23,17 +24,13 @@ export function ActionForm({
   const [state, formAction, pending] = useActionState(action, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="flex flex-col gap-4">
       {children}
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="submit"
-          disabled={pending}
-          className="h-9 rounded-sm bg-neutral-900 px-3 text-sm font-medium text-white outline-none focus-visible:ring-2 focus-visible:ring-neutral-900 focus-visible:ring-offset-2 disabled:opacity-60"
-        >
+        <Button type="submit" loading={pending}>
           {pending ? pendingLabel : submitLabel}
-        </button>
-        <p role="alert" className="text-sm text-red-700">
+        </Button>
+        <p role="alert" className="type-compact text-status-error-foreground">
           {state.message}
         </p>
       </div>

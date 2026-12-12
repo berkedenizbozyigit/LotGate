@@ -14,7 +14,7 @@ export function BrandMark({ className = "size-7" }: { className?: string }) {
       />
       <path
         d="M9.1 22.5V12a2.9 2.9 0 0 1 5.8 0v10.5"
-        className="stroke-brand"
+        className="stroke-brand-text"
       />
     </svg>
   );

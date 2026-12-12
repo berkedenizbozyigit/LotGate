@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { BrandMark, Wordmark } from "../ui/brand";
 import { LoginForm } from "./login-form";
@@ -17,6 +18,12 @@ export default function LoginPage() {
           Certificate review for shipment release.
         </p>
         <LoginForm />
+        <div className="mt-8 border-t border-border pt-6">
+          <Link href="/demo" className="font-semibold text-brand-text underline underline-offset-4">
+            Try the interactive demo →
+          </Link>
+          <p className="mt-1 type-compact text-foreground-muted">Two real certificates. No account required.</p>
+        </div>
       </div>
     </main>
   );

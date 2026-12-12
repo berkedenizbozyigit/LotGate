@@ -65,6 +65,10 @@ describe("fixture manifest", () => {
 });
 
 describe("identifiers in the born-digital certificates", () => {
+  if (bornDigital.length === 0) {
+    it.skip("requires local supplier PDFs from pnpm fixtures:fetch", () => {});
+    return;
+  }
   it.each(bornDigital)("$id: catalogue number and lot are each located once, on page 1", async (entry) => {
     const pages = await readFixturePages(entry.file);
     for (const [field, value] of [

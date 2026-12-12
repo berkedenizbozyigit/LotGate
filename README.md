@@ -2,7 +2,15 @@
 
 **A certificate can pass every quality test and still cover the wrong batch.** LotGate helps industrial quality teams catch that error before an approver releases a shipment.
 
-**[Try the interactive demo](https://lotgate.vercel.app/demo)** · No sign-in required. Follow a simulated shipment using previously extracted values and the real comparison rules. You can open the source PDFs directly. No uploads, live model calls or shipment writes.
+## [Try LotGate in your browser](https://lotgate.vercel.app/demo)
+
+**Judges can start here.** No installation, account, API key or file upload is required.
+
+1. Select **Verify certificate**. Product A955 matches, but lot 265275 differs from the expected 2600027. Release is blocked.
+2. Select **Confirm correction request**, then **Verify replacement**. The replacement matches. The operator still cannot release the shipment.
+3. Select **Switch to approver** and **Approve demo release**. Review the history or select **Start over**.
+
+This replay runs the actual comparison rules on previously extracted values from two real PDFs. You can inspect both originals. The replay simulates both roles and sends no messages, calls no models and saves no shipments.
 
 [Five-slide overview](docs/LotGate-Deck.pdf) · [Demo walkthrough](DEMO.md) · [Evaluation results](tests/evaluation/REPORT.md) · [Live app — staff sign-in required](https://lotgate.vercel.app)
 
@@ -34,7 +42,14 @@ On **10 public certificates** from Duchefa Biochemie and Thermo Fisher Scientifi
 
 Both supplier workflows passed in Chromium with isolated Supabase data. We tested manual review using local workflow state because none of the ten PDFs produced an ambiguous identifier. [See the report, including limitations and cost estimates.](tests/evaluation/REPORT.md)
 
-## Run locally
+## Developer setup (optional)
+
+[Open the hosted demo](https://lotgate.vercel.app/demo) to skip setup. Only developers reproducing live PDF extraction and staff sign-in need the full stack.
+
+<details>
+<summary>Run the full application locally and verify the build</summary>
+
+### Local setup
 
 Use Node.js 24+, the pnpm version in [package.json](package.json), Docker and the Supabase CLI. The application uses Next.js, TypeScript, Supabase Auth, Postgres, private Storage, the OpenAI Responses API and PDF.js.
 
@@ -63,10 +78,12 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000) in separate browser profiles for the two roles. The repository includes two Duchefa PDFs. The fetch command retrieves eight more directly from the supplier. [Fixture sources and checksums](tests/fixtures/manifest.ts) are separate from application logic.
 
-## Verification
+### Verification
 
 - `make check` runs lint, type checking and offline tests. `make ci` adds a production build.
 - `pnpm eval:extraction` calls paid models on available fixtures. Its budget estimate cannot guarantee a hard spending cap.
 - **Before running browser tests**, confirm the shell and `.env.local` use only isolated test credentials, remove any deployed `E2E_BASE_URL` override and install Chromium with `pnpm exec playwright install chromium`. Both `pnpm test:e2e` and `pnpm test:live` make paid calls and can create and release shipment records. A localhost web server can still point to a hosted database.
+
+</details>
 
 Built by Buildhub for Orchestra Hackathon · Heavy Industry

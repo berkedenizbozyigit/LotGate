@@ -17,6 +17,10 @@ function publicSupabaseConfig(): { url: string; key: string } {
 // Refreshes the session cookie on every request and keeps signed-out visitors
 // on the login page. Pages and actions still verify the session themselves.
 export async function proxy(request: NextRequest) {
+  // Only the self-contained replay is public. Keep all actions and other routes protected.
+  if (request.nextUrl.pathname === "/demo" && ["GET", "HEAD"].includes(request.method)) {
+    return NextResponse.next();
+  }
   const { url, key } = publicSupabaseConfig();
   let response = NextResponse.next({ request });
 

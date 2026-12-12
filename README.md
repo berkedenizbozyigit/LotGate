@@ -2,6 +2,8 @@
 
 **A certificate can pass every quality test and still cover the wrong batch.** LotGate helps industrial quality teams catch that error before an approver releases a shipment.
 
+**[Try the interactive demo](https://lotgate.vercel.app/demo)** · No sign-in required. Follow a simulated shipment using previously extracted values and the real comparison rules. You can open the source PDFs directly. No uploads, live model calls or shipment writes.
+
 [Five-slide overview](docs/LotGate-Deck.pdf) · [Demo walkthrough](DEMO.md) · [Evaluation results](tests/evaluation/REPORT.md) · [Live app — staff sign-in required](https://lotgate.vercel.app)
 
 ![Both certificates identify product A955. The first covers lot 265275. Only the replacement covers the requested lot 2600027.](docs/lot-comparison.png)

@@ -34,6 +34,9 @@ yarn-error.log*
 .env*
 !.env.example
 
+# editor local history keeps copies of edited files, including .env.local
+.history/
+
 # vercel
 .vercel
 
